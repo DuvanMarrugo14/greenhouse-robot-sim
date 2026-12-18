@@ -8,6 +8,7 @@ import pyvista as pv
 from greenhouse_sim.control import DifferentialDrive, TrackingResult
 from greenhouse_sim.world import Box, Cylinder, Greenhouse
 
+MODELS_DIR = Path(__file__).parent / "models"
 GROUND = "#7a5534"
 FRAME = "#a7a7a7"
 ROOF_HEIGHT = 2.1
@@ -20,8 +21,9 @@ class Simulator:
     animation, and `top_view_image` to render the obstacle map used by
     `OccupancyGrid.from_image`.
 
-    The scene is drawn with simple shapes. Pass `stl_dir` to use your own 3D
-    models instead; see `STL_LAYOUT` for the expected file names.
+    By default the scene uses the STL models bundled in `greenhouse_sim/models`.
+    Pass `stl_dir` to use another folder with the same layout (see
+    `STL_LAYOUT`), or `simple=True` to draw everything with basic shapes.
     """
 
     def __init__(
@@ -31,6 +33,7 @@ class Simulator:
         off_screen: bool = False,
         window_size: tuple[int, int] = (1280, 800),
         stl_dir: str | Path | None = None,
+        simple: bool = False,
     ):
         self.world = world or Greenhouse.default()
         self.robot = robot or DifferentialDrive()
@@ -38,7 +41,7 @@ class Simulator:
         self.plotter.set_background("white")
         self._robot_actor = None
         self._trail = None
-        self.stl_dir = Path(stl_dir) if stl_dir else None
+        self.stl_dir = None if simple else Path(stl_dir) if stl_dir else MODELS_DIR
         self._build_scene()
 
     def _build_scene(self) -> None:

@@ -20,7 +20,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--plots", action="store_true", help="Also show the map and the control signals.")
     parser.add_argument("--no-3d", action="store_true", help="Skip the 3D animation.")
     parser.add_argument("--gif", metavar="FILE", help="Save the 3D animation to a GIF instead of opening a window.")
-    parser.add_argument("--stl", metavar="DIR", help="Folder with your own STL models (see STL_LAYOUT in viewer.py).")
+    parser.add_argument("--stl", metavar="DIR", help="Use another folder of STL models (see STL_LAYOUT in viewer.py).")
+    parser.add_argument("--simple", action="store_true", help="Draw the scene with basic shapes instead of the STL models.")
     args = parser.parse_args(argv)
 
     world = Greenhouse.default()
@@ -52,10 +53,10 @@ def main(argv: list[str] | None = None) -> None:
     from greenhouse_sim.viewer import Simulator
 
     if args.gif:
-        Simulator(world, off_screen=True, stl_dir=args.stl).save_gif(result, args.gif, path=path)
+        Simulator(world, off_screen=True, stl_dir=args.stl, simple=args.simple).save_gif(result, args.gif, path=path)
         print(f"Saved {args.gif}")
     else:
-        Simulator(world, stl_dir=args.stl).animate(result, path=path)
+        Simulator(world, stl_dir=args.stl, simple=args.simple).animate(result, path=path)
 
 
 if __name__ == "__main__":

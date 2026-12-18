@@ -32,6 +32,7 @@ error and opens the 3D animation. Other options:
 uv run greenhouse-sim --mission harvest          # sweep every aisle between plant rows
 uv run greenhouse-sim --planner astar --plots    # A* instead of RRT, plus error and velocity plots
 uv run greenhouse-sim --gif run.gif              # record the animation instead of opening a window
+uv run greenhouse-sim --simple                   # draw the scene with basic shapes (faster)
 uv run greenhouse-sim --help
 ```
 
@@ -81,26 +82,30 @@ exponentially, which can be shown with the Lyapunov function `V = eᵀe / 2`.
 `go_to_pose` drives the robot to a position and heading using a control law
 in polar coordinates (distance and bearing to the goal).
 
-## Your own 3D models
+## 3D models
 
-By default the scene is drawn with simple shapes. If you have STL models, put
-them in a folder with this layout and pass it with `--stl` (or
-`Simulator(stl_dir=...)`):
+The scene uses the STL models in
+[`src/greenhouse_sim/models`](src/greenhouse_sim/models): the greenhouse
+structure, plants, crates, container, storage area, charging station and a
+Husky-type robot. To use your own, put them in a folder with the same layout
+and pass it with `--stl` (or `Simulator(stl_dir=...)`):
 
 ```
-stl/
+models/
 ├── objects/greenhouse.stl, chargePoint.stl, container.stl, deposit.stl
 ├── obstacles/plastic.stl
 ├── plants/Bamboo.stl
 └── robot/Husky.stl
 ```
 
-Any file that is missing falls back to the simple shape. Scales and rotations
-are in `STL_LAYOUT` in [viewer.py](src/greenhouse_sim/viewer.py).
+Any file that is missing is drawn with a basic shape. Scales and rotations
+are in `STL_LAYOUT` in [viewer.py](src/greenhouse_sim/viewer.py). The models
+only change how the scene looks; planning uses the obstacles defined in
+`Greenhouse`.
 
 ## Videos from the thesis
 
-Recorded with the original scripts and STL models.
+Recorded with the original scripts.
 
 | Greenhouse | Harvest route | RRT path tracking |
 |---|---|---|
@@ -151,5 +156,4 @@ uv run pytest
 
 ## License
 
-[MIT](LICENSE). The STL models used in the thesis videos are not part of this
-repository.
+[MIT](LICENSE).
