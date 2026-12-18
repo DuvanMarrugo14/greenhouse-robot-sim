@@ -277,14 +277,15 @@ class Lab(QtWidgets.QMainWindow):
         widget.setMinimumHeight(200)
         self.curves = {}
         specs = [
-            ("Position error [m]", [("ex", "#e8a33d"), ("ey", "#5fb0e8")]),
-            ("Velocities", [("u [m/s]", "#7fd18b"), ("w [rad/s]", "#e86a5f")]),
-            ("Wheel speeds [rad/s]", [("left", "#b28be8"), ("right", "#e8d15f")]),
+            ("Position error [m]", 0.02, [("ex", "#e8a33d"), ("ey", "#5fb0e8")]),
+            ("Velocities", 0.5, [("u [m/s]", "#7fd18b"), ("w [rad/s]", "#e86a5f")]),
+            ("Wheel speeds [rad/s]", 1.0, [("left", "#b28be8"), ("right", "#e8d15f")]),
         ]
         font = QtGui.QFont()
         font.setPointSize(8)
-        for col, (title, series) in enumerate(specs):
+        for col, (title, min_range, series) in enumerate(specs):
             plot = widget.addPlot(row=0, col=col)
+            plot.setLimits(minYRange=min_range)
             plot.setTitle(title, size="10pt")
             plot.showGrid(x=True, y=True, alpha=0.2)
             plot.addLegend(offset=(-10, 5), labelTextSize="8pt")

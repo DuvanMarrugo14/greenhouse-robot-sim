@@ -13,7 +13,7 @@ It is the simulation environment from my master's thesis,
 Greenhouse Harvesting and Crop Transportation with Mobile Robots*
 (Universidad Tecnológica de Bolívar, 2024), rewritten as an installable package.
 
-![The lab](docs/media/lab.png)
+![The lab running the charger-to-storage scenario](docs/media/lab.gif)
 
 ## Quick start
 
@@ -41,6 +41,21 @@ The panel at the bottom plots the position error, the linear and angular
 velocities and the wheel speeds. The *Info* box shows time, current error,
 MSE, IAE and progress along the path.
 
+Here the pure pursuit lookahead goes from 1.2 m to 0.6 m and then to 0.2 m
+while the robot drives a square, and the corners get tighter each time:
+
+![Changing the lookahead while the robot runs](docs/media/live-tuning.gif)
+
+## Scenarios
+
+| Harvest aisles · MPC | Custom points · A* and pure pursuit |
+|---|---|
+| ![](docs/media/harvest.gif) | ![](docs/media/custom-points.gif) |
+| **Figure eight · MPC** | **Square · Lyapunov** |
+| ![](docs/media/figure-eight.gif) | ![](docs/media/square.gif) |
+| **Circle · pure pursuit** | **Go to pose** |
+| ![](docs/media/circle.gif) | ![](docs/media/go-to-pose.gif) |
+
 ## Command line
 
 `greenhouse-sim` runs one mission without the lab and prints the metrics:
@@ -52,10 +67,6 @@ uv run greenhouse-sim --planner astar --plots        # A* and matplotlib plots
 uv run greenhouse-sim --gif run.gif                  # record the animation
 uv run greenhouse-sim --help
 ```
-
-| Charger to storage | Harvest aisles |
-|---|---|
-| ![](docs/media/deliver.gif) | ![](docs/media/harvest.gif) |
 
 ## Use it as a library
 
@@ -139,16 +150,6 @@ models/
 Scales and rotations are in `STL_LAYOUT` in
 [viewer.py](src/greenhouse_sim/viewer.py). Planning only uses the obstacles
 defined in `Greenhouse`; the models are for display.
-
-## Videos from the thesis
-
-Recorded with the original scripts.
-
-| Greenhouse | Harvest route | RRT path tracking |
-|---|---|---|
-| ![](docs/media/thesis-greenhouse-tour.gif) | ![](docs/media/thesis-harvest-route.gif) | ![](docs/media/thesis-rrt-tracking.gif) |
-| **A\* search** | **Circle tracking** | **Figure-eight tracking** |
-| ![](docs/media/thesis-astar-search.gif) | ![](docs/media/thesis-circle-tracking.gif) | ![](docs/media/thesis-lemniscate-tracking.gif) |
 
 ## Citation
 
