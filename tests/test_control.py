@@ -2,6 +2,8 @@ import numpy as np
 import pytest
 
 from greenhouse_sim import DifferentialDrive, Greenhouse, follow_path, go_to_pose
+from greenhouse_sim.control import MPC, Lyapunov, PurePursuit, Simulation
+from greenhouse_sim.scenarios import circle, square
 
 
 def test_follows_a_circle_closely():
@@ -48,3 +50,29 @@ def test_metrics_are_consistent():
     errors = np.hypot(*result.error.T)
     assert result.mse == pytest.approx(np.mean(errors**2))
     assert result.iae == pytest.approx(errors.sum() * result.dt)
+
+
+@pytest.mark.parametrize("controller", [Lyapunov(), PurePursuit(), MPC()], ids=lambda c: c.name)
+@pytest.mark.parametrize("path", [circle(), square()], ids=["circle", "square"])
+def test_every_path_controller_finishes_the_route(controller, path):
+    result = follow_path(path, controller=controller)
+    assert result.reached
+    assert np.hypot(*(result.point[-1] - path[-1])) < 0.03
+    assert np.hypot(*result.error.T).max() < 0.15
+
+
+def test_gains_can_change_while_running():
+    sim = Simulation(Lyapunov(kx=0.1, ky=0.1), circle(), start=(0.0, -1.0, 0.0))
+    for _ in range(50):
+        sim.step()
+    sim.controller.kx = sim.controller.ky = 2.0
+    result = sim.run()
+    assert result.reached
+    assert np.hypot(*result.error[-20:].T).max() < 0.02
+
+
+def test_speed_limits_are_applied():
+    robot = DifferentialDrive(max_speed=0.2, max_turn_rate=0.5)
+    result = follow_path(square(), robot=robot, speed=0.5)
+    assert np.abs(result.u).max() <= 0.2 + 1e-9
+    assert np.abs(result.w).max() <= 0.5 + 1e-9

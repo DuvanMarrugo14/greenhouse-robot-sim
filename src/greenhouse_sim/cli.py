@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import argparse
 
-from greenhouse_sim.control import follow_path
+from greenhouse_sim.control import MPC, Lyapunov, PurePursuit, follow_path
 from greenhouse_sim.planning import astar, path_length, rrt, shortcut
 from greenhouse_sim.world import Greenhouse
 
@@ -16,6 +16,8 @@ def main(argv: list[str] | None = None) -> None:
                         help="deliver: from the charger to the storage area. harvest: sweep every aisle.")
     parser.add_argument("--planner", choices=["rrt", "astar"], default="rrt", help="Planner for the deliver mission.")
     parser.add_argument("--seed", type=int, default=1, help="Random seed for RRT.")
+    parser.add_argument("--controller", choices=["lyapunov", "pure-pursuit", "mpc"], default="lyapunov",
+                        help="Path tracking controller.")
     parser.add_argument("--speed", type=float, default=0.5, help="Reference speed in m/s.")
     parser.add_argument("--plots", action="store_true", help="Also show the map and the control signals.")
     parser.add_argument("--no-3d", action="store_true", help="Skip the 3D animation.")
@@ -33,7 +35,8 @@ def main(argv: list[str] | None = None) -> None:
         kwargs = {"seed": args.seed} if args.planner == "rrt" else {}
         path = shortcut(planner(grid, world.charge_point, world.deposit_point, **kwargs), grid, seed=args.seed)
 
-    result = follow_path(path, speed=args.speed)
+    controller = {"lyapunov": Lyapunov, "pure-pursuit": PurePursuit, "mpc": MPC}[args.controller](speed=args.speed)
+    result = follow_path(path, controller=controller)
     print(f"Path length:   {path_length(path):.2f} m")
     print(f"Time:          {result.t[-1]:.1f} s ({'goal reached' if result.reached else 'goal not reached'})")
     print(f"MSE:           {result.mse:.2e} m²")

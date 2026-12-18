@@ -44,12 +44,12 @@ class Greenhouse:
     """Layout of the simulated greenhouse.
 
     `bounds` is the working area (x_min, x_max, y_min, y_max) in meters and
-    `footprint` the area covered by the greenhouse structure. Every object
-    with `solid=True` is an obstacle for planning.
+    `footprint` the area covered by the greenhouse structure, or None for an
+    open field. Every object with `solid=True` is an obstacle for planning.
     """
 
     bounds: tuple[float, float, float, float]
-    footprint: tuple[float, float, float, float]
+    footprint: tuple[float, float, float, float] | None = None
     objects: list[Shape] = field(default_factory=list)
     plant_rows: list[float] = field(default_factory=list)
     plant_columns: list[float] = field(default_factory=list)
@@ -61,22 +61,23 @@ class Greenhouse:
         """The greenhouse used in the thesis: 45 tomato plants, crates and a storage area."""
         columns = [round(x, 2) for x in np.arange(0.7, 4.75, 0.5)]
         rows = [round(y, 2) for y in np.arange(0.3, 2.35, 0.5)]
-        footprint = (-0.1, 5.3, -0.2, 2.8)
+        footprint = (0.0, 5.31, -0.19, 2.77)
 
         objects: list[Shape] = []
         for y in rows:
             for x in columns:
-                objects.append(Cylinder("plant", x, y, 0.07, 0.9, "#2e8b3a"))
-        for x in np.linspace(footprint[0], footprint[1], 5):
-            for y in (footprint[2], footprint[3]):
-                objects.append(Cylinder("post", float(x), y, 0.04, 1.6, "#9a9a9a"))
+                objects.append(Cylinder("plant", x, y, 0.08, 0.72, "#2e8b3a"))
+        posts = {(round(float(x), 2), y) for x in np.linspace(0.0, 5.31, 10) for y in (-0.19, 2.77)}
+        posts |= {(0.0, round(float(y), 2)) for y in np.linspace(-0.19, 2.77, 6)}
+        for x, y in sorted(posts):
+            objects.append(Cylinder("post", x, y, 0.03, 1.25, "#9a9a9a"))
 
         for x, y in [(1.14, -1.5), (2.9, -1.91), (4.0, -1.67), (4.8, -0.8), (6.8, 0.1)]:
-            objects.append(Box("crate", x, y, 0.3, 0.2, 0.18, "#1f3fbf"))
+            objects.append(Box("crate", x, y, 0.24, 0.16, 0.14, "#1f3fbf"))
         objects += [
-            Box("container", 5.7, 0.43, 0.3, 0.5, 0.35, "#7a7a7a"),
-            Box("deposit", 6.5, 2.6, 0.6, 0.45, 0.4, "#e6c619"),
-            Box("charger", -0.5, -2.0, 0.35, 0.45, 0.5, "#f08c1a"),
+            Box("container", 5.7, 0.43, 0.38, 0.55, 0.38, "#7a7a7a"),
+            Box("deposit", 6.6, 2.53, 0.67, 0.6, 0.43, "#e6c619"),
+            Box("charger", -0.5, -2.0, 0.41, 0.52, 0.41, "#f08c1a"),
         ]
         return cls(
             bounds=(-1.0, 7.0, -2.5, 3.0),
@@ -85,6 +86,12 @@ class Greenhouse:
             plant_rows=rows,
             plant_columns=columns,
         )
+
+    @classmethod
+    def open_field(cls, size: float = 6.0) -> Greenhouse:
+        """An empty square area, useful for testing controllers on their own."""
+        half = size / 2
+        return cls(bounds=(-half, half, -half, half), charge_point=(0.0, 0.0), deposit_point=(1.0, 1.0))
 
     @property
     def obstacles(self) -> list[Shape]:
@@ -103,10 +110,10 @@ class Greenhouse:
             occupied |= obstacle.covers(gx, gy)
         return OccupancyGrid(occupied, x_min, y_min, resolution).inflate(clearance)
 
-    def harvest_route(self, margin: float = 0.3) -> np.ndarray:
-        """Waypoints that leave the charger and sweep every aisle between plant rows."""
-        x_left = self.plant_columns[0] - margin
-        x_right = self.plant_columns[-1] + margin
+    def harvest_route(self) -> np.ndarray:
+        """Waypoints that leave the charger, enter the greenhouse and sweep every aisle."""
+        x_left = (self.footprint[0] + self.plant_columns[0]) / 2 - 0.06
+        x_right = self.plant_columns[-1] + 0.3
         aisles = [(a + b) / 2 for a, b in zip(self.plant_rows[:-1], self.plant_rows[1:])]
         points = [self.charge_point, (x_left, self.footprint[2] - 0.5)]
         for i, y in enumerate(aisles):
