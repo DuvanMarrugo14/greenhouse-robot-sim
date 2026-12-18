@@ -1,0 +1,63 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the thesis below."
+title: "greenhouse-robot-sim"
+type: software
+authors:
+  - family-names: "Marrugo-Tobón"
+    given-names: "Duván Andrés"
+license: MIT
+repository-code: "https://github.com/DuvanMarrugo14/greenhouse-robot-sim"
+preferred-citation:
+  type: thesis
+  thesis-type: "Master's thesis"
+  title: "Simulation Environment Development and Control for Path Tracking in Greenhouse Harvesting and Crop Transportation with Mobile Robots"
+  authors:
+    - family-names: "Marrugo-Tobón"
+      given-names: "Duván Andrés"
+  institution:
+    name: "Universidad Tecnológica de Bolívar"
+    city: "Cartagena"
+    country: "CO"
+  year: 2024
+  url: "https://repositorio.utb.edu.co/items/bf6eacab-a67f-424b-af54-5a7547f97dbf"
+references:
+  - type: conference-paper
+    title: "Kinematic Constraint-Based Linear Feedback Control Design for Differential-Drive Mobile Robot Trajectory Tracking"
+    authors:
+      - family-names: "Marrugo-Tobón"
+        given-names: "Duván Andrés"
+      - family-names: "Villa"
+        given-names: "José Luis"
+      - family-names: "Fuentes-Aguilar"
+        given-names: "Rita Q."
+      - family-names: "Rios"
+        given-names: "Yennifer Y."
+    collection-title: "2023 IEEE 6th Colombian Conference on Automatic Control (CCAC)"
+    year: 2023
+    url: "https://ieeexplore.ieee.org/document/10333607"
+  - type: conference-paper
+    title: "MPC-Based Path Tracking of a Differential-Drive Mobile Robot with Optimization for Improved Control Performance"
+    authors:
+      - family-names: "Marrugo"
+        given-names: "Duván A."
+      - family-names: "Villa"
+        given-names: "José Luis"
+    collection-title: "Applied Computer Sciences in Engineering (WEA 2023)"
+    year: 2023
+    doi: "10.1007/978-3-031-46739-4_25"
+  - type: conference-paper
+    title: "Full State Feedback of DC-Motor Position and Speed Control Using LQR and Kalman Filter"
+    authors:
+      - family-names: "Marrugo"
+        given-names: "Duván A."
+      - family-names: "Vitola"
+        given-names: "Angie L."
+      - family-names: "Peña"
+        given-names: "Juan C."
+      - family-names: "Duque"
+        given-names: "J."
+      - family-names: "Villa"
+        given-names: "José Luis"
+    collection-title: "Applied Computer Sciences in Engineering (WEA 2022)"
+    year: 2022
+    doi: "10.1007/978-3-031-20611-5_33"

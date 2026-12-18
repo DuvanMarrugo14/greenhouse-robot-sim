@@ -1,0 +1,30 @@
+[project]
+name = "greenhouse-robot-sim"
+version = "0.1.0"
+description = "Python simulator for path planning and trajectory tracking of a differential-drive robot in a greenhouse."
+readme = "README.md"
+authors = [{ name = "Duvan Marrugo" }]
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = [
+    "imageio>=2.31",
+    "matplotlib>=3.8",
+    "numpy>=1.26",
+    "pillow>=10.0",
+    "pyvista>=0.43",
+    "scipy>=1.11",
+]
+
+[project.scripts]
+greenhouse-sim = "greenhouse_sim.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.8,<0.12"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = ["pytest>=8.0"]
+
+[tool.uv.build-backend]
+module-name = "greenhouse_sim"
